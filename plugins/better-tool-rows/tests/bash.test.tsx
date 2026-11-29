@@ -238,6 +238,7 @@ for (const [what, output] of [
   ['a backgrounded', backgrounded],
   ['an image', { ...numbers(1), isImage: true }],
   ['a saved', { ...numbers(FOLD_OVER + 1), persistedOutputPath: '/tmp/out.txt' }],
+  ['an image-viewing', { ...numbers(FOLD_OVER + 1), viewedImagePaths: ['/tmp/shot.png'] }],
 ] as const) {
   test(`the result beneath ${what} output of a cut command made this session is drawn by the engine`, async ($, on) => {
     const bash = engine($, on)
@@ -305,6 +306,16 @@ test('withoutFileDiffs takes changed files out of the diff and counts their line
 
   const more = withoutFileDiffs({ ...deletion(false), bashEditDiff: { ...deletion(false).bashEditDiff, moreFiles: 3 } })
   expect((more.output as { bashEditDiff: { files: unknown[]; moreFiles: number } }).bashEditDiff).toEqual({ files: [], moreFiles: 3 })
+
+  const named = withoutFileDiffs({
+    ...deletion(false),
+    bashEditDiff: { ...deletion(false).bashEditDiff, moreFiles: 1, changedFiles: ['/repo/lorem.txt', '/repo/image.png'] },
+  })
+  expect((named.output as { bashEditDiff: unknown }).bashEditDiff).toEqual({
+    files: [],
+    moreFiles: 1,
+    changedFiles: ['/repo/image.png'],
+  })
 
   const noHunks = { ...numbers(0), bashEditDiff: { files: [{ filePath: '/repo/a.txt', deleted: true }] } }
   expect(withoutFileDiffs(noHunks).changedFiles).toEqual([{ path: '/repo/a.txt', change: 'Deleted', added: 0, removed: 0 }])

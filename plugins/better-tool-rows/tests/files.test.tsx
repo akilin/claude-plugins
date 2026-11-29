@@ -1,4 +1,4 @@
-import { expect, test, type TestBody } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { changeCounts, rowLabel } from '../hooks/files'
 import { mountResult, mountRow, stubResult, stubRoot, stubRow } from './mount'
@@ -110,6 +110,7 @@ for (const name of ['REMOTE_CONTAINERS', 'CODESPACES']) {
 test('paths stay relative to the folder the session started in after the project root moves', async ($, on) => {
   let root = ROOT
   on('session.root', () => ({ value: root }))
+  mock.env(on, {})
   const drawn: unknown[] = []
   stubRow(on, props => {
     drawn.push((props.input as { file_path: string }).file_path)

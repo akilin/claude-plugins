@@ -39,8 +39,9 @@ export const commandRoom = (columns: number) => columns - textWidth(toolLabel('B
 
 // Whether a Bash output is one the plugin can draw as the engine would: a
 // finished command's lines, or the text a failed or interrupted call read.
-// Not an interrupted command's, a backgrounded one's, an image, or one whose
-// full output was saved to a file: the engine marks each of those.
+// Not an interrupted command's, a backgrounded one's, an image, one that
+// showed the model image files, or one whose full output was saved to a file:
+// the engine marks each of those.
 const isPlain = (output: unknown) => {
   if (typeof output === 'string') {
     return true
@@ -48,12 +49,19 @@ const isPlain = (output: unknown) => {
   if (typeof output !== 'object' || output === null) {
     return false
   }
-  const result = output as { interrupted?: unknown; isImage?: unknown; backgroundTaskId?: unknown; persistedOutputPath?: unknown }
+  const result = output as {
+    interrupted?: unknown
+    isImage?: unknown
+    backgroundTaskId?: unknown
+    persistedOutputPath?: unknown
+    viewedImagePaths?: unknown
+  }
   return (
     result.interrupted !== true &&
     !result.isImage &&
     result.backgroundTaskId === undefined &&
-    result.persistedOutputPath === undefined
+    result.persistedOutputPath === undefined &&
+    !(Array.isArray(result.viewedImagePaths) && result.viewedImagePaths.length > 0)
   )
 }
 
@@ -83,20 +91,27 @@ const rowLines = (output: unknown, shape: CommandShape | null, columns: number) 
 type EditDiff = {
   files: { filePath: string; hunks?: { lines?: string[] }[]; created?: true; deleted?: true }[]
   moreFiles?: number
+  changedFiles?: string[]
 }
 
 // A Bash output without the files its command created, deleted or updated in
 // its diff, which the engine draws as every line each one has or had, or as
 // the hunks it changed, and those files with the lines added and removed, in
-// the diff's order. The diff stays, emptied, for the files it left uncounted.
+// the diff's order. The diff stays, emptied, for the files it left uncounted:
+// its changedFiles, which names every changed file, shown or not, then names
+// only those, so none is listed twice.
 export const withoutFileDiffs = (output: unknown) => {
   const diff = (output as { bashEditDiff?: EditDiff } | null)?.bashEditDiff
   if (typeof output !== 'object' || output === null || !Array.isArray(diff?.files) || diff.files.length === 0) {
     return { output, changedFiles: [] }
   }
   const { bashEditDiff: _, ...rest } = output as { bashEditDiff: EditDiff }
+  const listed = new Set(diff.files.map(file => file.filePath))
+  const uncounted = Array.isArray(diff.changedFiles)
+    ? { changedFiles: diff.changedFiles.filter(path => !listed.has(path)) }
+    : {}
   return {
-    output: diff.moreFiles ? { ...output, bashEditDiff: { ...diff, files: [] } } : rest,
+    output: diff.moreFiles ? { ...output, bashEditDiff: { ...diff, files: [], ...uncounted } } : rest,
     changedFiles: diff.files.map(file => {
       const changed = (file.hunks ?? []).flatMap(hunk => hunk.lines ?? [])
       return {

@@ -8,8 +8,8 @@ import { elideGrillMe } from './elide'
 // the command's output row is display-only, $.ui.ask is not a model tool call,
 // and the http.fetch hook below cuts the /grill-me line from every model request.
 
-const PLAIN = 'No docs'
 const DOCS = 'With docs'
+const PLAIN = 'No docs'
 
 const TARGET: Record<string, string> = {
   [PLAIN]: 'grilling',
@@ -45,7 +45,9 @@ export const register: Register = on => {
     try {
       pick = await $.ui.ask('Grill with docs (GLOSSARY.md, ADRs)?', {
         header: 'Grill',
-        options: [PLAIN, DOCS],
+        // First is the default. The dialog always adds its own "Other" (free
+        // text); a mod can't remove it, so anything typed there cancels.
+        options: [DOCS, PLAIN],
       })
     } catch {
       // Esc, "Chat about this", or no one to ask (-p): do nothing.
@@ -54,8 +56,8 @@ export const register: Register = on => {
 
     const target = TARGET[pick]
     if (target === undefined) {
-      // Free text typed under "Other": not one of ours, so run nothing.
-      return { text: `Cancelled: "${pick}" is not an option.`, isTextDisplayOnly: true }
+      // Free text typed under "Other": run nothing.
+      return { text: 'Cancelled.', isTextDisplayOnly: true }
     }
 
     // The engine refuses $.command.run from inside a command.run hook (it would

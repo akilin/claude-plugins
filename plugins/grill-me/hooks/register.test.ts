@@ -11,6 +11,7 @@ type TestOn = Parameters<Extract<Parameters<typeof test>[1], (...a: never[]) => 
 function engine(on: TestOn, answer: string | undefined) {
   const ran: Ran[] = []
   const logs: string[] = []
+  const offered: string[][] = []
   on('ui.log', (_, e) => {
     logs.push(e.text)
     return { value: undefined }
@@ -19,6 +20,7 @@ function engine(on: TestOn, answer: string | undefined) {
   on('command.register', (_, e) => ({ value: { command: e.name } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('tool.call', { tool: 'AskUserQuestion' }, (_, e) => {
+    offered.push(e.questions[0]!.options.map(o => o.label))
     if (answer === undefined) return { deny: 'dismissed' }
     const q = e.questions[0]!.question
     return { result: { questions: e.questions, answers: { [q]: answer } } }
@@ -29,7 +31,7 @@ function engine(on: TestOn, answer: string | undefined) {
       return { text: '' }
     })
   }
-  return Object.assign(ran, { logs })
+  return Object.assign(ran, { logs, offered })
 }
 
 const settle = async () => {
@@ -73,6 +75,15 @@ test('dismissing the question runs nothing', async ($, on) => {
 
   expect(out.isTextDisplayOnly).toBe(true)
   expect(ran).toEqual([])
+})
+
+test('"With docs" is offered first, so it is the default', async ($, on) => {
+  const ran = engine(on, 'maybe later')
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+
+  await $.command.run({ ...RUN, command: 'grill-me', args: 'x' })
+
+  expect(ran.offered).toEqual([['With docs', 'No docs']])
 })
 
 test('free text under "Other" runs nothing', async ($, on) => {

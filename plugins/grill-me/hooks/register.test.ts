@@ -1,6 +1,6 @@
-import { expect, test } from 'claude-code/testing'
+import { describe, expect, test } from 'claude-code/testing'
 
-import { elideGrillMe } from './elide'
+import { elideGrillMe, isGrillMeRecord } from './elide'
 
 type Ran = { command: string; args: string }
 
@@ -141,4 +141,65 @@ test('the record quoted inside a tool result or by the model is left alone', asy
 test('a body with no record, or not JSON, is left alone', async () => {
   expect(elideGrillMe(request({ role: 'user', content: 'hi' }))).toBe(undefined)
   expect(elideGrillMe('not json ' + RECORD)).toBe(undefined)
+})
+
+const MULTILINE = 'Plan:\n\n- step one\n\n\n  indented line\n\t<tag> & "quotes"\n\nend\n'
+
+test('multi-line args with blank lines reach the skill unchanged', async ($, on) => {
+  const ran = engine(on, 'No docs')
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+
+  await $.command.run({ ...RUN, command: 'grill-me', args: MULTILINE })
+  await settle()
+
+  expect(ran).toEqual([{ command: 'grilling', args: MULTILINE }])
+})
+
+test('a multi-line /grill-me record is cut whole, the multi-line skill row kept', async () => {
+  const record = `<command-name>/grill-me</command-name>\n<command-message>grill-me</command-message>\n<command-args>${MULTILINE}</command-args>\n`
+  const skill = `<command-message>grilling</command-message>\n<command-name>/grilling</command-name>\n<command-args>${MULTILINE}</command-args>\n`
+  const out = JSON.parse(
+    elideGrillMe(request({ role: 'user', content: [{ type: 'text', text: record }, { type: 'text', text: skill }] }))!,
+  )
+
+  expect(out.messages[0].content).toEqual([{ type: 'text', text: skill }])
+})
+
+describe('what counts as the /grill-me record', () => {
+  const tags = (args: string) => ({
+    name: '<command-name>/grill-me</command-name>',
+    message: '<command-message>grill-me</command-message>',
+    args: `<command-args>${args}</command-args>`,
+  })
+
+  test('the format Claude Code writes today, blank lines in the args', async () => {
+    const t = tags('a\n\n\nb\n')
+    expect(isGrillMeRecord(`${t.name}\n            ${t.message}\n            ${t.args}`)).toBe(true)
+  })
+
+  test('the tags in any order, with CRLF and blank lines between them', async () => {
+    const t = tags('x\r\n\r\ny')
+    expect(isGrillMeRecord(`\r\n${t.message}\r\n\r\n${t.args}\r\n${t.name}\r\n`)).toBe(true)
+    expect(isGrillMeRecord(`${t.args}\n\n${t.name}\n\n${t.message}`)).toBe(true)
+  })
+
+  test('args holding tag-like text, even another record', async () => {
+    const inner = `${tags('').name} </command-args> <command-message>z</command-message>`
+    expect(isGrillMeRecord(`${tags(inner).name}\n${tags(inner).message}\n${tags(inner).args}`)).toBe(true)
+  })
+
+  test('empty args, or no args tag at all', async () => {
+    expect(isGrillMeRecord(`${tags('').name}${tags('').message}${tags('').args}`)).toBe(true)
+    expect(isGrillMeRecord(`${tags('').name}\n${tags('').message}`)).toBe(true)
+  })
+
+  test('your own prose that mentions the tag is not the record', async () => {
+    const t = tags('p')
+    expect(isGrillMeRecord(`why does ${t.name} show up?`)).toBe(false)
+    expect(isGrillMeRecord(`${t.name}\n${t.message}\n${t.args}\nand a question after it`)).toBe(false)
+  })
+
+  test("another command's record is not it", async () => {
+    expect(isGrillMeRecord('<command-name>/grilling</command-name>\n<command-message>grilling</command-message>\n<command-args>p</command-args>')).toBe(false)
+  })
 })

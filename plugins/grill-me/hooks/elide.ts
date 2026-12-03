@@ -8,8 +8,20 @@ export const MARK = '<command-name>/grill-me</command-name>'
 type Block = { type?: unknown; text?: unknown; cache_control?: unknown }
 type Message = { role?: unknown; content?: unknown }
 
+// The record is nothing but the three command tags, in any order, with any
+// whitespace between them. Args may span lines and hold anything, even tag-like
+// text, so they are cut from the first <command-args> to the last </command-args>.
+const ARGS = /<command-args>[\s\S]*<\/command-args>/
+const MESSAGE = /<command-message>[^<]*<\/command-message>/
+
+export function isGrillMeRecord(text: string): boolean {
+  if (!text.includes(MARK)) return false
+  const rest = text.replace(ARGS, '').replace(MARK, '').replace(MESSAGE, '')
+  return rest.trim() === ''
+}
+
 const isGrillMeBlock = (block: Block) =>
-  block.type === 'text' && typeof block.text === 'string' && block.text.trimStart().startsWith(MARK)
+  block.type === 'text' && typeof block.text === 'string' && isGrillMeRecord(block.text)
 
 /**
  * The body with every top-level user text block that is a /grill-me record

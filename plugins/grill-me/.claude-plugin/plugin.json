@@ -1,6 +1,6 @@
 {
   "name": "grill-me",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "/grill-me asks whether to grill with docs, then runs /grilling or /grill-with-docs; the question never reaches the model",
   "license": "MIT",
   "author": { "name": "akilin", "url": "https://github.com/akilin" },

@@ -1,6 +1,6 @@
 # claude-plugins
 
-Claude Code plugins that change how the terminal UI looks. They only change rendering: what the model sees and does is untouched.
+Claude Code plugins. `better-tool-rows` and `prompt-bubbles` change how the terminal UI looks and only change rendering: what the model sees and does is untouched. `grill-me` adds a slash command that picks a skill for you.
 
 ## Install
 
@@ -10,6 +10,7 @@ From your shell:
 claude plugin marketplace add akilin/claude-plugins
 claude plugin install better-tool-rows@akilin-plugins
 claude plugin install prompt-bubbles@akilin-plugins
+claude plugin install grill-me@akilin-plugins
 ```
 
 Then run `/reload-plugins` in any open session, or restart it.
@@ -23,6 +24,7 @@ To update once, manually, run from your shell:
 ```
 claude plugin update better-tool-rows@akilin-plugins
 claude plugin update prompt-bubbles@akilin-plugins
+claude plugin update grill-me@akilin-plugins
 ```
 
 Then run `/reload-plugins` in any open session, or restart it. `/plugin marketplace update akilin-plugins` alone only refreshes the plugin list and leaves installed plugins as they are.
@@ -56,6 +58,12 @@ Shorter, quieter tool rows.
 
 Your own prompts are drawn as right-aligned chat bubbles (a rounded box with a cornflower-blue border, as wide as the longest line and at most three quarters of the terminal) so they stand apart from Claude's replies. Task notifications and messages from other agents or sessions keep the usual drawing, and so does the desktop app, which already has bubbles.
 
+### grill-me
+
+`/grill-me <plan>` asks "Grill with docs?" in a picker, then runs `/grilling <plan>` (**No docs**) or `/grill-with-docs <plan>` (**With docs**), as if you had typed that command yourself. Esc, or typing your own answer under "Other", cancels and runs nothing. The model sees `/grilling <plan>` as if you had typed it: the question, your answer and `/grill-me` itself stay out of its context. Claude Code always records the `/grill-me` line, so the plugin empties it, and the model reads only the placeholder `(no content)` in its place. You also see a display-only `→ /grilling` line.
+
+It needs the `grilling` and `grill-with-docs` skills installed; it doesn't ship them. Where mods don't run (WSL, `claude -p`, `--safe-mode`, `disableAllHooks`), `/grill-me` doesn't exist: type `/grilling` or `/grill-with-docs` directly.
+
 ## Development
 
 The repo has a dev container (Node, TypeScript and Claude Code preinstalled). It keeps Claude Code's config in a volume of its own, so logins and settings survive a rebuild, and sets VS Code's chat to auto-approve tool calls (`chat.permissions.default`), which is only safe inside the container.
@@ -74,7 +82,7 @@ npx -y -p typescript tsc -p tsconfig.json
 
 All of the code here was written by Claude. I glanced over it, but haven't reviewed it properly. I'm not proud of that, but I don't have the time or energy to go through it line by line, especially since it's been years since I touched js/ts.
 
-What made me OK with it: these plugins only change how things are drawn in the terminal. They don't touch what Claude Code sends to the model, what the model sends back, or which tools it runs. The worst realistic outcome is a UI glitch, and uninstalling the plugin fixes that. So I'd rather ship it as is than not ship it at all.
+What made me OK with it: `better-tool-rows` and `prompt-bubbles` only change how things are drawn in the terminal. They don't touch what Claude Code sends to the model, what the model sends back, or which tools it runs. `grill-me` does one thing beyond drawing: it runs `/grilling` or `/grill-with-docs` after you pick one. The worst realistic outcome is a UI glitch, and uninstalling the plugin fixes that. So I'd rather ship it as is than not ship it at all.
 
 That said, it's still code running on your machine. If that bothers you, skim it first (it's small) or skip it. No hard feelings.
 

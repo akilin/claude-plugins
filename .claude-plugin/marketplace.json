@@ -1,6 +1,6 @@
 {
   "name": "akilin-plugins",
-  "description": "Claude Code plugins that make the terminal UI shorter and quieter",
+  "description": "Claude Code plugins that make the terminal UI shorter and quieter, plus a /grill-me picker",
   "owner": {
     "name": "akilin",
     "url": "https://github.com/akilin"
@@ -15,6 +15,11 @@
       "name": "prompt-bubbles",
       "source": "./plugins/prompt-bubbles",
       "description": "Your prompts drawn as right-aligned chat bubbles, apart from Claude's replies"
+    },
+    {
+      "name": "grill-me",
+      "source": "./plugins/grill-me",
+      "description": "/grill-me picks /grilling or /grill-with-docs for you, without the model seeing the question"
     }
   ]
 }

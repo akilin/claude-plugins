@@ -60,7 +60,7 @@ Your own prompts are drawn as right-aligned chat bubbles (a rounded box with a c
 
 ### grill-me
 
-`/grill-me <plan>` asks "Grill with docs?" in a picker, then runs `/grilling <plan>` (**No docs**) or `/grill-with-docs <plan>` (**With docs**), as if you had typed that command yourself. Esc, or typing your own answer under "Other", cancels and runs nothing. The model sees `/grilling <plan>` as if you had typed it: the question, your answer and `/grill-me` itself stay out of its context. Claude Code always records the `/grill-me` line, so the plugin empties it, and the model reads only the placeholder `(no content)` in its place. You also see a display-only `→ /grilling` line.
+`/grill-me <plan>` asks "Grill with docs?" in a picker, then runs `/grilling <plan>` (**No docs**) or `/grill-with-docs <plan>` (**With docs**), as if you had typed that command yourself. Esc, or typing your own answer under "Other", cancels and runs nothing. The model sees `/grilling <plan>` as if you had typed it: the question, your answer and `/grill-me` itself stay out of its context. Claude Code always records the `/grill-me` line in the conversation, so the plugin cuts it from each request to the model as the request goes out; your transcript still shows it, along with a display-only `→ /grilling` line. On Amazon Bedrock, which signs each request, the line can't be cut and the model reads it.
 
 It needs the `grilling` and `grill-with-docs` skills installed; it doesn't ship them. Where mods don't run (WSL, `claude -p`, `--safe-mode`, `disableAllHooks`), `/grill-me` doesn't exist: type `/grilling` or `/grill-with-docs` directly.
 

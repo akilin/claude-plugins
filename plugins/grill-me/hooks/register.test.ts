@@ -1,4 +1,6 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, test } from 'claude-code/testing'
+
+import { elideGrillMe } from './elide'
 
 type Ran = { command: string; args: string }
 
@@ -83,21 +85,60 @@ test('free text under "Other" runs nothing', async ($, on) => {
   expect(ran).toEqual([])
 })
 
-const commandRow = (text: string, uuid: string) => ({
-  message: { type: 'system' as const, name: 'local_command', content: [{ type: 'text' as const, text }] },
-  door: 'command' as const,
-  origin: { kind: 'composer' as const },
-  uuid,
+const RECORD = '<command-name>/grill-me</command-name>\n<command-message>grill-me</command-message>\n<command-args>secret plan</command-args>\n'
+const GRILLING = '<command-message>grilling</command-message>\n<command-name>/grilling</command-name>\n<command-args>secret plan</command-args>\n'
+
+const request = (...messages: unknown[]) => JSON.stringify({ model: 'm', messages })
+
+test('the /grill-me record is cut from a model request, the rest kept', async () => {
+  const body = request(
+    { role: 'user', content: 'earlier prompt' },
+    { role: 'assistant', content: [{ type: 'text', text: 'ok' }] },
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: RECORD },
+        { type: 'text', text: GRILLING, cache_control: { type: 'ephemeral' } },
+      ],
+    },
+  )
+  const out = JSON.parse(elideGrillMe(body)!)
+
+  expect(JSON.stringify(out)).not.toContain('grill-me')
+  expect(out.messages[0]).toEqual({ role: 'user', content: 'earlier prompt' })
+  expect(out.messages[2].content).toEqual([
+    { type: 'text', text: GRILLING, cache_control: { type: 'ephemeral' } },
+  ])
 })
 
-test("the /grill-me record row is emptied before the model can read it", async ($, on) => {
-  const session = mock.session(on)
+test("a cut block's cache breakpoint moves to its neighbour", async () => {
+  const body = request({
+    role: 'user',
+    content: [
+      { type: 'text', text: 'before' },
+      { type: 'text', text: RECORD, cache_control: { type: 'ephemeral' } },
+    ],
+  })
+  const out = JSON.parse(elideGrillMe(body)!)
 
-  await $.session.append(commandRow('<command-name>/grill-me</command-name> <command-args>secret plan</command-args>', 'a'))
-  await $.session.append(commandRow('<command-name>/compact</command-name> <command-args></command-args>', 'b'))
+  expect(out.messages[0].content).toEqual([
+    { type: 'text', text: 'before', cache_control: { type: 'ephemeral' } },
+  ])
+})
 
-  const [grill, other] = session.appended()
-  expect(JSON.stringify(grill!.message.content)).not.toContain('grill-me')
-  expect(JSON.stringify(grill!.message.content)).not.toContain('secret plan')
-  expect(JSON.stringify(other!.message.content)).toContain('/compact')
+test('a message that is only the record is kept, so the request stays valid', async () => {
+  expect(elideGrillMe(request({ role: 'user', content: [{ type: 'text', text: RECORD }] }))).toBe(undefined)
+})
+
+test('the record quoted inside a tool result or by the model is left alone', async () => {
+  const body = request(
+    { role: 'assistant', content: [{ type: 'text', text: RECORD }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't', content: [{ type: 'text', text: RECORD }] }, { type: 'text', text: 'x' }] },
+  )
+  expect(elideGrillMe(body)).toBe(undefined)
+})
+
+test('a body with no record, or not JSON, is left alone', async () => {
+  expect(elideGrillMe(request({ role: 'user', content: 'hi' }))).toBe(undefined)
+  expect(elideGrillMe('not json ' + RECORD)).toBe(undefined)
 })

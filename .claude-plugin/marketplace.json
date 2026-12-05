@@ -20,6 +20,11 @@
       "name": "grill-me",
       "source": "./plugins/grill-me",
       "description": "/grill-me picks /grilling or /grill-with-docs for you, without the model seeing the question"
+    },
+    {
+      "name": "ui-tweaks",
+      "source": "./plugins/ui-tweaks",
+      "description": "Small terminal UI tweaks: the line that closes a turn says Worked instead of a random word"
     }
   ]
 }

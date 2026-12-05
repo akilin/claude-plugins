@@ -1,0 +1,8 @@
+{
+  "name": "ui-tweaks",
+  "version": "0.1.0",
+  "description": "Small tweaks to the terminal UI: the line that closes a turn always says Worked instead of a random word",
+  "license": "MIT",
+  "author": { "name": "akilin", "url": "https://github.com/akilin" },
+  "repository": "https://github.com/akilin/claude-plugins"
+}

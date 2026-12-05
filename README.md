@@ -1,6 +1,6 @@
 # claude-plugins
 
-Claude Code plugins. `better-tool-rows` and `prompt-bubbles` change how the terminal UI looks and only change rendering: what the model sees and does is untouched. `grill-me` adds a slash command that picks a skill for you.
+Claude Code plugins. `better-tool-rows`, `prompt-bubbles` and `ui-tweaks` change how the terminal UI looks and only change rendering: what the model sees and does is untouched. `grill-me` adds a slash command that picks a skill for you.
 
 ## Install
 
@@ -11,6 +11,7 @@ claude plugin marketplace add akilin/claude-plugins
 claude plugin install better-tool-rows@akilin-plugins
 claude plugin install prompt-bubbles@akilin-plugins
 claude plugin install grill-me@akilin-plugins
+claude plugin install ui-tweaks@akilin-plugins
 ```
 
 Then run `/reload-plugins` in any open session, or restart it.
@@ -25,6 +26,7 @@ To update once, manually, run from your shell:
 claude plugin update better-tool-rows@akilin-plugins
 claude plugin update prompt-bubbles@akilin-plugins
 claude plugin update grill-me@akilin-plugins
+claude plugin update ui-tweaks@akilin-plugins
 ```
 
 Then run `/reload-plugins` in any open session, or restart it. `/plugin marketplace update akilin-plugins` alone only refreshes the plugin list and leaves installed plugins as they are.
@@ -58,6 +60,12 @@ Shorter, quieter tool rows.
 
 Your own prompts are drawn as right-aligned chat bubbles (a rounded box with a cornflower-blue border, as wide as the longest line and at most three quarters of the terminal) so they stand apart from Claude's replies. Task notifications and messages from other agents or sessions keep the usual drawing, and so does the desktop app, which already has bubbles.
 
+### ui-tweaks
+
+Small tweaks to the terminal UI.
+
+- The line that closes each turn always says `Worked for 4m 2s` instead of a random word (`Baked`, `Brewed`, `Sautéed`, ...). The duration and the rest of the line are unchanged.
+
 ### grill-me
 
 `/grill-me <plan>` asks "Grill with docs?" in a picker, then runs `/grill-with-docs <plan>` (**With docs**, the default) or `/grilling <plan>` (**No docs**), as if you had typed that command yourself. To cancel, press Esc or type anything under the picker's own "Other" option; nothing runs. The model sees `/grilling <plan>` as if you had typed it: the question, your answer and `/grill-me` itself stay out of its context. Claude Code always records the `/grill-me` line in the conversation, so the plugin cuts it from each request to the model as the request goes out; your transcript still shows it, along with a display-only `→ /grilling` line. On Amazon Bedrock, which signs each request, the line can't be cut and the model reads it.
@@ -82,7 +90,7 @@ npx -y -p typescript tsc -p tsconfig.json
 
 All of the code here was written by Claude. I glanced over it, but haven't reviewed it properly. I'm not proud of that, but I don't have the time or energy to go through it line by line, especially since it's been years since I touched js/ts.
 
-What made me OK with it: `better-tool-rows` and `prompt-bubbles` only change how things are drawn in the terminal. They don't touch what Claude Code sends to the model, what the model sends back, or which tools it runs. `grill-me` does one thing beyond drawing: it runs `/grilling` or `/grill-with-docs` after you pick one. The worst realistic outcome is a UI glitch, and uninstalling the plugin fixes that. So I'd rather ship it as is than not ship it at all.
+What made me OK with it: `better-tool-rows`, `prompt-bubbles` and `ui-tweaks` only change how things are drawn in the terminal. They don't touch what Claude Code sends to the model, what the model sends back, or which tools it runs. `grill-me` does one thing beyond drawing: it runs `/grilling` or `/grill-with-docs` after you pick one. The worst realistic outcome is a UI glitch, and uninstalling the plugin fixes that. So I'd rather ship it as is than not ship it at all.
 
 That said, it's still code running on your machine. If that bothers you, skim it first (it's small) or skip it. No hard feelings.
 

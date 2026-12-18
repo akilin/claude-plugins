@@ -50,7 +50,7 @@ export const register: Register = on => {
         options: [DOCS, PLAIN],
       })
     } catch {
-      // Esc, "Chat about this", or no one to ask (-p): do nothing.
+      // Esc, or no one to ask (-p): do nothing.
       return { text: 'Cancelled.', isTextDisplayOnly: true }
     }
 

@@ -183,7 +183,6 @@ Reviewed on: 2026-12-18
 - /permissions
 - /plan
 - /plugin
-- /plugin-authoring
 - /powerup
 - /privacy-settings
 - /pro-trial-expired (hidden)
@@ -295,7 +294,7 @@ Reviewed on: 2026-12-18
 - cc-plugin-you-should-know@builtin: Notes on what you might miss
 
 ## Starting context
-- size: ≈9.3k tokens (system prompt ≈1.8k tokens, tools ≈4.4k tokens, messages ≈3.2k tokens; chars / 4)
+- size: ≈9.3k tokens (system prompt ≈1.8k tokens, tools ≈4.4k tokens, messages ≈3.1k tokens; chars / 4)
 
 ### Tools sent up front
 - advisor (deferred)
@@ -339,7 +338,6 @@ Reviewed on: 2026-12-18
 ### Skills listed to the model
 - anthropic-skills:android-widget-builder
 - anthropic-skills:iphone-widget-builder
-- plugin-authoring
 
 ### MCP servers
 - easel (plugin, connected)

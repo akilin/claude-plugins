@@ -22,8 +22,11 @@
 # `http.fetch` hook saves the request body and refuses every model request, so
 # nothing reaches the model. Then it types `/config` and Enter so the settings
 # menu lists its rows, then Esc. It quits and deletes that session's transcript.
-# Must run from a folder Claude Code trusts (the repo root does); the starting
-# context includes that folder's project skills, agents and CLAUDE.md.
+# Must run from a folder Claude Code trusts (the repo root does). It loads only
+# the user's settings (`--setting-sources user`): this repo's own settings turn
+# on plugins the user keeps off elsewhere, such as plugin-authoring, and would
+# skew the snapshot. The folder's project skills, agents and CLAUDE.md still
+# count toward the starting context.
 #
 # Usage: snapshot.sh    prints the sections, then `types: <dir>` (for reading doc comments)
 #        CLAUDE_BIN=~/.local/share/claude/versions/<version> snapshot.sh
@@ -97,7 +100,7 @@ tools="$types/claude-code-tools/index.d.ts"
 # The probe's terminal input is a fifo we hold open and type into. setsid gives
 # it a process group of its own, so one kill ends all of it.
 mkfifo "$dir/in"
-setsid script -qc "'$claude' --plugin-dir '$dir'" /dev/null < "$dir/in" >/dev/null 2>&1 &
+setsid script -qc "'$claude' --setting-sources user --plugin-dir '$dir'" /dev/null < "$dir/in" >/dev/null 2>&1 &
 probe=$!
 exec 3> "$dir/in"
 cleanup() {

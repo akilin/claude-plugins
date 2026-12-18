@@ -249,7 +249,6 @@ Reviewed on: 2026-12-18
 - crossSessionInbound: Messages from your other sessions
 - defaultToAgentsView: Open agents view by default
 - dialogExpiry: Dialog expiry
-- diffTool: Diff tool
 - editor: Editor mode
 - externalEditorContext: Show last response in external editor
 - gitignore: Respect .gitignore in file picker
@@ -294,7 +293,7 @@ Reviewed on: 2026-12-18
 - cc-plugin-you-should-know@builtin: Notes on what you might miss
 
 ## Starting context
-- size: ≈9.3k tokens (system prompt ≈1.8k tokens, tools ≈4.4k tokens, messages ≈3.1k tokens; chars / 4)
+- size: ≈8k tokens (system prompt ≈1.7k tokens, tools ≈4.4k tokens, messages ≈1.9k tokens; chars / 4)
 
 ### Size by part
 - # Context management: ≈0.5k
@@ -306,13 +305,11 @@ Reviewed on: 2026-12-18
 - # userEmail: ≈0.1k
 - ## Auto mode rules: ≈0.3k
 - ## easel: <0.1k
-- ## plugin:claude-platform:docs: ≈0.2k
-- Available agent types for the …: ≈1.2k
+- Available agent types for the …: ≈0.8k
 - system: When you use a pronoun for …: ≈0.3k
 - system: You are an agent working with …: ≈0.1k
 - system: You are Claude Code, Anthropic's official …: <0.1k
-- The following deferred tools are …: ≈0.2k
-- The following skills are available …: ≈0.4k
+- The following deferred tools are …: ≈0.1k
 - tool advisor (deferred): <0.1k
 - tool Agent: ≈1.3k
 - tool Bash: ≈0.9k
@@ -340,43 +337,24 @@ Reviewed on: 2026-12-18
 
 ### Deferred tools (names listed for ToolSearch)
 - EndConversation
-- McpTaskCheck
-- mcp__claude-code-remote__list_events
-- mcp__easel__chart
-- mcp__ide__getDiagnostics
-- mcp__plugin_claude-platform_docs__get_api_endpoint
-- mcp__plugin_claude-platform_docs__get_doc
-- mcp__plugin_claude-platform_docs__get_navigation
-- mcp__plugin_claude-platform_docs__search_docs
 - Monitor
-- SavePlugin
 - SendMessage
-- SendToProject
-- SendToProjectContext
 - TaskStop
 - WebSearch
 
 ### Agent types
 - claude
-- claude-code-guide
 - Explore
 - general-purpose
-- Plan
-- statusline-setup
 - web-fetch
 
 ### Skills listed to the model
-- anthropic-skills:android-widget-builder
-- anthropic-skills:iphone-widget-builder
 
 ### MCP servers
 - easel (plugin, connected)
-- ide (dynamic, connected)
-- plugin:claude-platform:docs (plugin, connected)
 
 ### MCP server instructions
 - easel
-- plugin:claude-platform:docs
 
 ### Prompt headings
 - # Context management

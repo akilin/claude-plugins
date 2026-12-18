@@ -1,6 +1,6 @@
 ---
 name: claude-release-notes
-description: Review the Claude Code releases since the last review for anything that affects this repo's plugins (APIs they hook, UI they redraw) or is worth knowing about (new tools, bundled skills and slash commands, builtin plugins, mod hooks and render components, settings that change behaviour, wishlist items). Use when asked to check Claude Code updates, release notes or the changelog.
+description: Review the Claude Code releases since the last review for anything that affects this repo's plugins (APIs they hook, UI they redraw) or is worth knowing about (new tools, bundled skills and slash commands, builtin plugins, mod hooks and render components, settings that change behaviour, wishlist items, anything new in the model's starting context). Use when asked to check Claude Code updates, release notes or the changelog.
 disable-model-invocation: true
 ---
 
@@ -10,9 +10,9 @@ This repo's plugins clean up Claude Code's terminal UI: fewer moving parts, less
 
 Files beside this one:
 
-- `state.md`: the last reviewed version, and what Claude Code had then: built-in tools, render components, bundled slash commands and skills, `/config` settings, builtin plugins.
+- `state.md`: the last reviewed version, and what Claude Code had then: built-in tools, render components, bundled slash commands and skills, `/config` settings, builtin plugins, and the starting context (what the model is given at the start of a session under the user's settings).
 - `wishlist.md`: things the user wants to do and is waiting on Claude Code for. Add to it when the user mentions a new one; remove an item once it's done.
-- `scripts/snapshot.sh`: prints the same lists for the installed Claude Code (its header says how; ~10s, no model request).
+- `scripts/snapshot.sh`: prints the same lists for the installed Claude Code (its header says how; ~10s; it sends one prompt but refuses the model request, so nothing reaches the model).
 
 ## 1. Gather
 
@@ -32,6 +32,8 @@ diff <(sed -n '/^## /,$p' $S/state.md) <(sed '/^types: /d' "$D/snapshot.md")
 ```
 
 Every added tool, component, command, setting or builtin plugin goes in the report, whether or not the release notes mention it. For each, find out what it is: any changelog entry naming it, and for a tool or component its doc comment in the declarations (`grep -n -B2 -A30 '<name>' <types dir>/claude-code-tools/index.d.ts`, or `claude-code/index.d.ts` for a component; the snapshot's last line gives the dir). A removed one that `plugins/` uses is a break; other removals are worth a line. The snapshot only sees commands enabled for this account and environment, so the release notes stay the source for the rest.
+
+The `## Starting context` section is what the model is given before the first prompt, with the user's own settings. The user keeps it small on purpose: `~/.claude/settings.json` denies tools (`permissions.deny`), turns skills off (`skillOverrides`) and plugins off (`enabledPlugins`). So every item added there (a tool sent up front, a deferred tool, an agent type, a skill, an MCP server or its instructions, a prompt heading) is something that got past those settings, and goes in the report with where it comes from and the setting that would turn it off (read `settings.json` to check the key matches: a plugin is keyed by its full id from `claude plugin list`, such as `cc-plugin-easel@builtin`). Report the size line too when it grew by more than a few hundred tokens. An item the user's own settings added or removed since the last review isn't news; say so in one line if it shows.
 
 Then take stock of what the plugins use:
 
@@ -62,6 +64,7 @@ Lead with the answer: does anything need action? Then, leaving out empty section
 - **Affects our plugins**: version, the entry (quoted, short), which plugin and file, what to do.
 - **Wishlist**: item, what now makes it possible, how a plugin would do it.
 - **New tools / skills / commands / plugins / hooks**: name, version, one line on what it does.
+- **New in the starting context**: item, where it comes from, the setting that turns it off; and the size change.
 - **New settings**: name, version, what it changes.
 - **Worth knowing**: one line each.
 

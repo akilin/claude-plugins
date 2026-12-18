@@ -149,7 +149,7 @@ Reviewed on: 2026-12-18
 - /config
 - /context
 - /copy
-- /diff
+- /diff (cc-plugin-diff@builtin)
 - /doctor
 - /effort
 - /exit
@@ -293,3 +293,69 @@ Reviewed on: 2026-12-18
 - cc-plugin-telemetry@builtin: Lets plugins log analytics events
 - cc-plugin-verbs@builtin: The words beside the spinner
 - cc-plugin-you-should-know@builtin: Notes on what you might miss
+
+## Starting context
+- size: ≈9.3k tokens (system prompt ≈1.8k tokens, tools ≈4.4k tokens, messages ≈3.2k tokens; chars / 4)
+
+### Tools sent up front
+- advisor (deferred)
+- Agent
+- Bash
+- DeferredToolPlaceholder (deferred)
+- Edit
+- ListAgents
+- Read
+- Skill
+- ToolSearch
+- Write
+
+### Deferred tools (names listed for ToolSearch)
+- EndConversation
+- McpTaskCheck
+- mcp__claude-code-remote__list_events
+- mcp__easel__chart
+- mcp__ide__getDiagnostics
+- mcp__plugin_claude-platform_docs__get_api_endpoint
+- mcp__plugin_claude-platform_docs__get_doc
+- mcp__plugin_claude-platform_docs__get_navigation
+- mcp__plugin_claude-platform_docs__search_docs
+- Monitor
+- SavePlugin
+- SendMessage
+- SendToProject
+- SendToProjectContext
+- TaskStop
+- WebSearch
+
+### Agent types
+- claude
+- claude-code-guide
+- Explore
+- general-purpose
+- Plan
+- statusline-setup
+- web-fetch
+
+### Skills listed to the model
+- anthropic-skills:android-widget-builder
+- anthropic-skills:iphone-widget-builder
+- plugin-authoring
+
+### MCP servers
+- easel (plugin, connected)
+- ide (dynamic, connected)
+- plugin:claude-platform:docs (plugin, connected)
+
+### MCP server instructions
+- easel
+- plugin:claude-platform:docs
+
+### Prompt headings
+- # Context management
+- # Environment
+- # gitStatus
+- # Harness
+- # MCP Server Instructions
+- # Session-specific guidance
+- # userEmail
+- ## Auto mode rules

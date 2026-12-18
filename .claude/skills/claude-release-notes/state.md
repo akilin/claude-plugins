@@ -1,0 +1,280 @@
+# Release review state
+
+Written by the claude-release-notes skill at the end of each review: the next review reads the release notes after the version below, and diffs the lists against a fresh `scripts/snapshot.sh`.
+
+Last reviewed version: 2.1.332
+Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
+
+## Built-in tools
+- Agent
+- AppifactRepl
+- Artifact
+- ArtifactCheck
+- ArtifactComments
+- ArtifactData
+- AskUserQuestion
+- Bash
+- ClaudeDesign
+- CronCreate
+- CronDelete
+- CronList
+- DesignSync
+- Edit
+- EndConversation
+- EnterPlanMode
+- EnterWorktree
+- ExitPlanMode
+- ExitWorktree
+- FetchInboxMessage
+- GetGoal
+- GetTask
+- ListAgents
+- ListConnectors
+- ListMcpResourcesTool
+- ListPlugins
+- ListSkills
+- LSP
+- McpTaskCheck
+- McpTaskResumePolling
+- McpTaskShowQuestion
+- memory_list
+- memory_read
+- memory_write
+- Monitor
+- NotebookEdit
+- OfferChromeSetup
+- PauseGoal
+- Poll
+- Projects
+- propose_skills
+- PublishPlugin
+- PushNotification
+- Read
+- ReadMcpResourceDirTool
+- ReadMcpResourceTool
+- ReadNotifications
+- ReadWidgetContext
+- RemoteTrigger
+- ReportFindings
+- request_computer
+- ScheduleWakeup
+- SearchMcpRegistry
+- SearchPlugins
+- SearchSkills
+- SendFeedback
+- SendFile
+- SendMessage
+- SendToProject
+- SendToProjectContext
+- SendUserFile
+- SendUserMessage
+- SetGoal
+- ShareOnboardingGuide
+- ShowOnboardingRolePicker
+- Skill
+- SuggestConnectors
+- SuggestPluginInstall
+- SuggestSkills
+- TaskCreate
+- TaskGet
+- TaskList
+- TaskStop
+- TaskUpdate
+- TodoWrite
+- ToolSearch
+- WaitForMcpServers
+- WebFetch
+- WebSearch
+- Workflow
+- WrapUp
+- Write
+- Yield
+
+## Render components
+- AbovePrompt
+- AbovePromptList
+- AgentRow
+- AskUserQuestion
+- AssistantMessage
+- Backdrop
+- BesidePrompt
+- BesidePromptList
+- CodeBlock
+- CommandOutput
+- ContextMenu
+- InfoNotice
+- Pane
+- Placed
+- PromptHint
+- SessionMode
+- Spinner
+- StatusLine
+- ToolGroup
+- ToolProgress
+- ToolResult
+- ToolUse
+- TurnDuration
+- Underlay
+- UnderlayList
+- UserMessage
+- Welcome
+
+## Slash commands and skills
+- /add-dir
+- /advisor
+- /agents (hidden)
+- /auto-mode-setup
+- /autocompact
+- /autofix-pr
+- /background
+- /branch
+- /btw
+- /bug
+- /cd
+- /chrome
+- /clear
+- /color
+- /compact
+- /config
+- /context
+- /copy
+- /design
+- /design-consent (hidden)
+- /design-login
+- /design-revoke (hidden)
+- /diff (cc-plugin-diff@builtin)
+- /doctor
+- /effort
+- /exit
+- /export
+- /extra-usage (hidden)
+- /fast
+- /feedback
+- /focus
+- /fork
+- /goal
+- /heapdump (hidden)
+- /help
+- /hooks
+- /ide
+- /import
+- /init
+- /insights
+- /install-github-app
+- /install-slack-app
+- /keybindings
+- /limit-reset (hidden)
+- /list-agents
+- /login
+- /logout
+- /low-priority (hidden)
+- /mcp
+- /memory
+- /mobile
+- /model
+- /output-style
+- /passes
+- /permissions
+- /plan
+- /plugin
+- /plugin-authoring
+- /powerup
+- /privacy-settings
+- /pro-trial-expired (hidden)
+- /radio
+- /rate-limit-options
+- /recap
+- /release-notes
+- /reload-plugins
+- /reload-skills
+- /remote-control
+- /remote-env
+- /rename
+- /restart
+- /resume
+- /rewind
+- /sandbox
+- /scroll-speed
+- /security-review
+- /setup-bedrock (hidden)
+- /setup-vertex (hidden)
+- /skill-doctor
+- /skills
+- /status
+- /statusline
+- /stickers (cc-plugin-promos@builtin)
+- /subtask
+- /tasks
+- /team-onboarding
+- /teleport
+- /terminal-setup
+- /theme
+- /tui
+- /ultrareview
+- /upgrade
+- /usage
+- /usage-credits
+- /voice
+- /web-setup
+- /workflow-launch-exec (hidden)
+- /__remote-workflow (hidden)
+
+## Settings in /config
+- agentPushNotifEnabled: Push when Claude decides
+- alwaysDeliverInSession: Always deliver in this session
+- artifacts: Artifacts
+- askUserQuestionTimeout: Question auto-continue timeout
+- autoCompact: Auto-compact
+- autoContinueAtUsageLimit: Continue automatically at usage limit
+- autoInstallIdeExtension: Auto-install IDE extension
+- autoScroll: Auto-scroll
+- autoUpdatesChannel: Auto-update channel
+- cc-plugin-agents-md.instructionFiles: Project instructions (cc-plugin-agents-md@builtin)
+- cc-plugin-easel.autoCharts: Auto charts (cc-plugin-easel@builtin)
+- cc-plugin-easel.autoChartSkip: Auto charts: servers to skip (cc-plugin-easel@builtin)
+- checkpoints: Rewind code (checkpoints)
+- chrome: Claude in Chrome enabled by default
+- copyFullResponse: Skip the /copy picker
+- copyOnSelect: Copy on select
+- crossSessionInbound: Messages from your other sessions
+- defaultToAgentsView: Open agents view by default
+- dialogExpiry: Dialog expiry
+- diffTool: Diff tool
+- editor: Editor mode
+- externalEditorContext: Show last response in external editor
+- gitignore: Respect .gitignore in file picker
+- idleCompaction: Idle compaction
+- inputNeededNotifEnabled: Push when actions required
+- language: Language
+- leftArrowOpensAgents: ← opens agents
+- model: Model
+- notifChannel: Local notifications
+- outputStyle: Output style
+- permissionMode: Default permission mode
+- precomputeCompactionEnabled: Precompute compaction
+- progressBar: Terminal progress bar
+- promptSuggestionEnabled: Prompt suggestions
+- prStatus: Show PR status footer
+- recap: Session recap
+- reduceMotion: Reduce motion
+- remoteControl: Enable Remote Control for all sessions
+- switchModelsOnFlag: Switch models when a message is flagged
+- theme: Theme
+- thinking: Thinking mode
+- timeFormat: Time format
+- tips: Show tips
+- turnDuration: Show turn duration
+- useAutoModeDuringPlan: Use auto mode during plan
+- verbose: Verbose output
+- workflowKeywordTriggerEnabled: Ultracode keyword trigger
+- workflows: Dynamic workflows
+- workflowSizeGuideline: Dynamic workflow size
+- worktreeBaseRef: Worktree base ref
+
+## Builtin plugins
+- cc-plugin-agents-md@builtin: 
+- cc-plugin-easel@builtin: 
+- cc-plugin-plugin-authoring@builtin: 
+- cc-plugin-privacy@builtin: 
+- cc-plugin-telemetry@builtin: 
+- cc-plugin-you-should-know@builtin: 

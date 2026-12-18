@@ -1,5 +1,18 @@
 {
   "enabledPlugins": {
     "plugin-authoring@builtin": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/skills/claude-release-notes/scripts/remind.sh"
+          }
+        ]
+      }
+    ]
   }
 }

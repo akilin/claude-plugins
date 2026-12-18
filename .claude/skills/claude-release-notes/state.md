@@ -2,19 +2,18 @@
 
 Written by the claude-release-notes skill at the end of each review: the next review reads the release notes after the version below, and diffs the lists against a fresh `scripts/snapshot.sh`.
 
-Last reviewed version: 2.1.332
-Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
+Last reviewed version: 2.1.352
+Reviewed on: 2026-12-18
 
 ## Built-in tools
 - Agent
-- AppifactRepl
 - Artifact
 - ArtifactCheck
 - ArtifactComments
 - ArtifactData
 - AskUserQuestion
 - Bash
-- ClaudeDesign
+- CodeHost
 - CronCreate
 - CronDelete
 - CronList
@@ -28,12 +27,15 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - FetchInboxMessage
 - GetGoal
 - GetTask
+- GitStatusCheck
 - ListAgents
 - ListConnectors
 - ListMcpResourcesTool
 - ListPlugins
 - ListSkills
 - LSP
+- MarkChapter
+- McpEvents
 - McpTaskCheck
 - McpTaskResumePolling
 - McpTaskShowQuestion
@@ -43,6 +45,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - Monitor
 - NotebookEdit
 - OfferChromeSetup
+- OtherAgentsCheck
 - PauseGoal
 - Poll
 - Projects
@@ -54,14 +57,15 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - ReadMcpResourceTool
 - ReadNotifications
 - ReadWidgetContext
+- read_app_message
 - RemoteTrigger
 - ReportFindings
 - request_computer
+- SavePlugin
 - ScheduleWakeup
 - SearchMcpRegistry
 - SearchPlugins
 - SearchSkills
-- SendFeedback
 - SendFile
 - SendMessage
 - SendToProject
@@ -75,6 +79,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - SuggestConnectors
 - SuggestPluginInstall
 - SuggestSkills
+- SwitchModel
 - TaskCreate
 - TaskGet
 - TaskList
@@ -82,6 +87,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - TaskUpdate
 - TodoWrite
 - ToolSearch
+- wait
 - WaitForMcpServers
 - WebFetch
 - WebSearch
@@ -94,6 +100,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - AbovePrompt
 - AbovePromptList
 - AgentRow
+- Ask
 - AskUserQuestion
 - AssistantMessage
 - Backdrop
@@ -101,10 +108,12 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - BesidePromptList
 - CodeBlock
 - CommandOutput
+- CommandRow
 - ContextMenu
 - InfoNotice
 - Pane
 - Placed
+- Placeholder
 - PromptHint
 - SessionMode
 - Spinner
@@ -120,6 +129,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - Welcome
 
 ## Slash commands and skills
+- /access
 - /add-dir
 - /advisor
 - /agents (hidden)
@@ -129,6 +139,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - /background
 - /branch
 - /btw
+- /buddy (cc-plugin-buddy@builtin)
 - /bug
 - /cd
 - /chrome
@@ -138,11 +149,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - /config
 - /context
 - /copy
-- /design
-- /design-consent (hidden)
-- /design-login
-- /design-revoke (hidden)
-- /diff (cc-plugin-diff@builtin)
+- /diff
 - /doctor
 - /effort
 - /exit
@@ -167,7 +174,6 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - /list-agents
 - /login
 - /logout
-- /low-priority (hidden)
 - /mcp
 - /memory
 - /mobile
@@ -181,7 +187,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - /powerup
 - /privacy-settings
 - /pro-trial-expired (hidden)
-- /radio
+- /radio (cc-plugin-promos@builtin)
 - /rate-limit-options
 - /recap
 - /release-notes
@@ -225,15 +231,20 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - artifacts: Artifacts
 - askUserQuestionTimeout: Question auto-continue timeout
 - autoCompact: Auto-compact
+- autoCompactWindow: Auto-compact window
 - autoContinueAtUsageLimit: Continue automatically at usage limit
 - autoInstallIdeExtension: Auto-install IDE extension
 - autoScroll: Auto-scroll
 - autoUpdatesChannel: Auto-update channel
 - cc-plugin-agents-md.instructionFiles: Project instructions (cc-plugin-agents-md@builtin)
+- cc-plugin-buddy.configFile: Buddy: global config (cc-plugin-buddy@builtin)
+- cc-plugin-buddy.keptFile: Buddy: collection (cc-plugin-buddy@builtin)
+- cc-plugin-buddy.staffMark: Buddy: build (cc-plugin-buddy@builtin)
 - cc-plugin-easel.autoCharts: Auto charts (cc-plugin-easel@builtin)
 - cc-plugin-easel.autoChartSkip: Auto charts: servers to skip (cc-plugin-easel@builtin)
 - checkpoints: Rewind code (checkpoints)
 - chrome: Claude in Chrome enabled by default
+- clawdFileProgress: Show Clawd carrying files
 - copyFullResponse: Skip the /copy picker
 - copyOnSelect: Copy on select
 - crossSessionInbound: Messages from your other sessions
@@ -258,6 +269,7 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - recap: Session recap
 - reduceMotion: Reduce motion
 - remoteControl: Enable Remote Control for all sessions
+- showNotificationPreviews: Show previews in local notifications
 - switchModelsOnFlag: Switch models when a message is flagged
 - theme: Theme
 - thinking: Thinking mode
@@ -272,9 +284,12 @@ Reviewed on: never; the lists are a baseline taken from the 2.1.332 build.
 - worktreeBaseRef: Worktree base ref
 
 ## Builtin plugins
-- cc-plugin-agents-md@builtin: 
-- cc-plugin-easel@builtin: 
-- cc-plugin-plugin-authoring@builtin: 
-- cc-plugin-privacy@builtin: 
-- cc-plugin-telemetry@builtin: 
-- cc-plugin-you-should-know@builtin: 
+- cc-plugin-agents-md@builtin: AGENTS.md as project instructions
+- cc-plugin-easel@builtin: Charts in the transcript
+- cc-plugin-flag-gate@builtin: Limits flags to official plugins
+- cc-plugin-flag@builtin: Keeps a flag the same all session
+- cc-plugin-plugin-authoring@builtin: How to write and debug plugins
+- cc-plugin-privacy@builtin: Blocks your email as a client ID
+- cc-plugin-telemetry@builtin: Lets plugins log analytics events
+- cc-plugin-verbs@builtin: The words beside the spinner
+- cc-plugin-you-should-know@builtin: Notes on what you might miss

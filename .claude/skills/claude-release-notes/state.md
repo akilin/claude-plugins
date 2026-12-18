@@ -296,6 +296,36 @@ Reviewed on: 2026-12-18
 ## Starting context
 - size: ≈9.3k tokens (system prompt ≈1.8k tokens, tools ≈4.4k tokens, messages ≈3.1k tokens; chars / 4)
 
+### Size by part
+- # Context management: ≈0.5k
+- # Environment: ≈0.4k
+- # gitStatus: ≈0.1k
+- # Harness: ≈0.4k
+- # MCP Server Instructions: <0.1k
+- # Session-specific guidance: ≈0.2k
+- # userEmail: ≈0.1k
+- ## Auto mode rules: ≈0.3k
+- ## easel: <0.1k
+- ## plugin:claude-platform:docs: ≈0.2k
+- Available agent types for the …: ≈1.2k
+- system: When you use a pronoun for …: ≈0.3k
+- system: You are an agent working with …: ≈0.1k
+- system: You are Claude Code, Anthropic's official …: <0.1k
+- The following deferred tools are …: ≈0.2k
+- The following skills are available …: ≈0.4k
+- tool advisor (deferred): <0.1k
+- tool Agent: ≈1.3k
+- tool Bash: ≈0.9k
+- tool DeferredToolPlaceholder (deferred): <0.1k
+- tool Edit: ≈0.3k
+- tool ListAgents: ≈0.5k
+- tool Read: ≈0.6k
+- tool Skill: ≈0.5k
+- tool ToolSearch: ≈0.4k
+- tool Write: ≈0.2k
+- user message: As you answer the user's questions, …: <0.1k
+- While auto mode is active:: ≈0.2k
+
 ### Tools sent up front
 - advisor (deferred)
 - Agent

@@ -10,8 +10,10 @@
 #   - builtin plugins, from `claude plugin list`
 #   - the starting context: what the model is given at the start of a session
 #     with this user's settings (tools sent up front, deferred tools, agent
-#     types, skills, MCP server instructions, prompt headings, rough size),
-#     from the first model request, which the probe catches and refuses
+#     types, skills, MCP server instructions, prompt headings, size in all
+#     and by part), from the first model request, which the probe catches and
+#     refuses; and its full text, system prompt and tool definitions included,
+#     saved to a file for diffing
 #
 # Tools, commands and settings often ship without a release-note entry naming
 # them, so this is the reliable way to spot new ones. The starting context
@@ -28,7 +30,8 @@
 # skew the snapshot. The folder's project skills, agents and CLAUDE.md still
 # count toward the starting context.
 #
-# Usage: snapshot.sh    prints the sections, then `types: <dir>` (for reading doc comments)
+# Usage: snapshot.sh    prints the sections, then `context: <file>` (the full
+#                       starting context) and `types: <dir>` (for reading doc comments)
 #        CLAUDE_BIN=~/.local/share/claude/versions/<version> snapshot.sh
 #                       snapshots an older build still on disk instead
 set -euo pipefail
@@ -184,12 +187,46 @@ if [[ -s "$req" ]]; then
     + [.messages[] | (.content | if type == "string" then [{text: .}] else . end)[] | .text // empty | select(. != $p)] | join("\n\n")' "$req" > "$dir/context.txt"
   jq -r --arg p "$prompt" '[.system[]?.text | select(startswith("x-anthropic-billing-header") | not)]
     + [.messages[] | select(.role == "user") | (.content | if type == "string" then [{text: .}] else . end)[] | .text // empty | select(. != $p)] | join("\n\n")' "$req" > "$dir/headed.txt"
+  # The whole starting context as text, to diff against the last review's copy:
+  # each system block, each message block, then each tool's definition. Bits
+  # that differ between sessions or are private are replaced or dropped: the
+  # email address, the git status, the date, the OS version, the IDE's open file.
+  {
+    jq -r --arg p "$prompt" '
+      ([.system[]?.text | select(startswith("x-anthropic-billing-header") | not) | "===== system\n" + .]
+       + [.messages[] | .role as $r | (.content | if type == "string" then [{text: .}] else . end)[]
+          | .text // empty | select(. != $p) | "===== \($r) message\n" + .]) | join("\n\n")' "$req"
+    for i in $(seq 0 $(( $(jq '.tools | length' "$req") - 1 ))); do
+      printf '\n\n'
+      jq -r ".tools[$i] | \"===== tool \(.name)\" + (if .defer_loading then \" (deferred)\" else \"\" end) + \"\n\" + (.description // \"\")" "$req"
+      jq ".tools[$i] | del(.name, .description, .defer_loading)" "$req"
+    done
+  } | sed -E -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g' \
+        -e "s/^(Today's date is ).*/\1<date>./" -e 's/^( - OS Version: ).*/\1<os version>/' \
+        -e '/^The user (opened|selected) .* in the IDE/d' \
+    | awk '/^# gitStatus$/ { print; getline; print; print "<git status>"; skip = 1; next }
+           skip && /^Claude Code attached this context/ { skip = 0 }
+           !skip' > "$dir/starting-context.md"
   listed() { # listed <awk regex of the list's header line>: the names in the list under it
     awk -v head="$1" '
       $0 ~ head { on = 1; seen = 0; next }
       on && /^- / { x = substr($0, 3); sub(/: .*/, "", x); print x; seen = 1; next }
       on && seen { on = 0 }' "$dir/context.txt"
   }
+  echo
+  echo "### Size by part"
+  # Each part of starting-context.md: a tool, a `#` or `##` section, a list
+  # (deferred tools, agent types, skills), or a block's untitled opening.
+  awk '
+    function words(t, k,   a, n, i, o) { n = split(t, a, " "); o = a[1]; for (i = 2; i <= n && i <= k; i++) o = o " " a[i]; return o (n > k ? " …" : "") }
+    /^===== tool / { label = substr($0, 7); tool = 1; next }
+    /^===== / { label = ""; tool = 0; kind = substr($0, 7); next }
+    !tool && /^#{1,2} / { label = $0 }
+    !tool && /^(The following deferred tools|Available agent types for|The following skills are available|While auto mode is active)/ { label = words($0, 5) }
+    label == "" && $0 != "" && $0 !~ /^<\/?system-reminder>$/ { label = kind ": " words($0, 6) }
+    label != "" { n[label] += length($0) + 1 }
+    END { for (l in n) printf "- %s: %s\n", l, (n[l] < 200 ? "<0.1k" : sprintf("≈%.1fk", n[l] / 4000)) }
+  ' "$dir/starting-context.md" | sort -f
   echo
   echo "### Tools sent up front"
   jq -r '.tools[] | "- \(.name)" + (if .defer_loading then " (deferred)" else "" end)' "$req" | sort -f
@@ -212,4 +249,5 @@ if [[ -s "$req" ]]; then
   echo "### Prompt headings"
   { grep -E '^## ' "$dir/headed.txt"; grep -E '^# ' "$dir/context.txt"; } | sed 's/[[:space:]]*$//' | sort -fu | sed 's/^/- /'
 fi
+[[ -s "$dir/starting-context.md" ]] && echo "context: $dir/starting-context.md"
 echo "types: $types (written by $version)"

@@ -1,6 +1,6 @@
 ---
 name: claude-release-notes
-description: Review the Claude Code releases since the last review for anything that affects this repo's plugins (APIs they hook, UI they redraw) or is worth knowing about (new tools, bundled skills and slash commands, builtin plugins, mod hooks and render components, settings that change behaviour, wishlist items, anything new in the model's starting context). Use when asked to check Claude Code updates, release notes or the changelog.
+description: Review the Claude Code releases since the last review for anything that affects this repo's plugins (APIs they hook, UI they redraw) or is worth knowing about (new tools, bundled skills and slash commands, builtin plugins, mod hooks and render components, settings that change behaviour, wishlist items, anything new in the model's starting context, changes to the system prompt and tool definitions). Use when asked to check Claude Code updates, release notes or the changelog.
 disable-model-invocation: true
 ---
 
@@ -11,6 +11,7 @@ This repo's plugins clean up Claude Code's terminal UI: fewer moving parts, less
 Files beside this one:
 
 - `state.md`: the last reviewed version, and what Claude Code had then: built-in tools, render components, bundled slash commands and skills, `/config` settings, builtin plugins, and the starting context (what the model is given at the start of a session under the user's settings).
+- `starting-context.md`: the full text of that starting context: the system prompt, the messages' text before the first prompt, and every tool definition. Private and per-session bits (email, git status, date, OS version, the IDE's open file) are replaced with placeholders.
 - `wishlist.md`: things the user wants to do and is waiting on Claude Code for. Add to it when the user mentions a new one; remove an item once it's done.
 - `scripts/snapshot.sh`: prints the same lists for the installed Claude Code (its header says how; ~10s; it sends one prompt but refuses the model request, so nothing reaches the model).
 
@@ -28,12 +29,15 @@ The changelog is newest first, one `## <version>` heading per release. If the do
 Compare the snapshot with `state.md`:
 
 ```sh
-diff <(sed -n '/^## /,$p' $S/state.md) <(sed '/^types: /d' "$D/snapshot.md")
+diff <(sed -n '/^## /,$p' $S/state.md) <(sed '/^\(types\|context\): /d' "$D/snapshot.md")
+diff $S/starting-context.md "$(sed -n 's/^context: //p' "$D/snapshot.md")"
 ```
 
 Every added tool, component, command, setting or builtin plugin goes in the report, whether or not the release notes mention it. For each, find out what it is: any changelog entry naming it, and for a tool or component its doc comment in the declarations (`grep -n -B2 -A30 '<name>' <types dir>/claude-code-tools/index.d.ts`, or `claude-code/index.d.ts` for a component; the snapshot's last line gives the dir). A removed one that `plugins/` uses is a break; other removals are worth a line. The snapshot only sees commands enabled for this account and environment, so the release notes stay the source for the rest.
 
-The `## Starting context` section is what the model is given before the first prompt, with the user's own settings. The user keeps it small on purpose: `~/.claude/settings.json` denies tools (`permissions.deny`), turns skills off (`skillOverrides`) and plugins off (`enabledPlugins`). So every item added there (a tool sent up front, a deferred tool, an agent type, a skill, an MCP server or its instructions, a prompt heading) is something that got past those settings, and goes in the report with where it comes from and the setting that would turn it off (read `settings.json`; a built-in plugin's key may be its full id from `claude plugin list`, such as `cc-plugin-easel@builtin`, or the short name, such as `plugin-authoring@builtin`). The snapshot loads only the user's settings, not this repo's `.claude/settings.json` (which turns `plugin-authoring` on for plugin work here), so the snapshot shows what a session in any other repo starts with. Report the size line too when it grew by more than a few hundred tokens. An item the user's own settings added or removed since the last review isn't news; say so in one line if it shows.
+The `## Starting context` section is what the model is given before the first prompt, with the user's own settings. The user keeps it small on purpose: `~/.claude/settings.json` denies tools (`permissions.deny`), turns skills off (`skillOverrides`) and plugins off (`enabledPlugins`). So every item added there (a tool sent up front, a deferred tool, an agent type, a skill, an MCP server or its instructions, a prompt heading) is something that got past those settings, and goes in the report with where it comes from and the setting that would turn it off (read `settings.json`; a built-in plugin's key may be its full id from `claude plugin list`, such as `cc-plugin-easel@builtin`, or the short name, such as `plugin-authoring@builtin`). The snapshot loads only the user's settings, not this repo's `.claude/settings.json` (which turns `plugin-authoring` on for plugin work here), so the snapshot shows what a session in any other repo starts with. 
+
+The second diff is the full text of that starting context: the system prompt and every tool definition. Read all of it. The user wants every change to know about, and above all large additions: a new or grown part (`### Size by part` gives each section, list and tool in tokens) of a few hundred tokens or more, and growth of the total. For each, say what the text tells the model to do, where it comes from (Claude Code itself, a builtin plugin, an MCP server, a skill, the user's settings) and what turns it off, if anything does: a deny rule, a setting, an `enabledPlugins` or `skillOverrides` key, a feature switch in `/config`. Removals and shrinkage are worth a line too, so the user sees what a setting change or release saved. Changes in wording that change behaviour get one line each; pure rewording can be summed up in one line. An item the user's own settings added or removed since the last review isn't news; say so in one line if it shows.
 
 Then take stock of what the plugins use:
 
@@ -64,7 +68,7 @@ Lead with the answer: does anything need action? Then, leaving out empty section
 - **Affects our plugins**: version, the entry (quoted, short), which plugin and file, what to do.
 - **Wishlist**: item, what now makes it possible, how a plugin would do it.
 - **New tools / skills / commands / plugins / hooks**: name, version, one line on what it does.
-- **New in the starting context**: item, where it comes from, the setting that turns it off; and the size change.
+- **Starting context and system prompt**: the total size before and after; each large addition or growth first (part, ≈tokens, what it says, where it comes from, what turns it off); then smaller changes in what the model is told, and removals.
 - **New settings**: name, version, what it changes.
 - **Worth knowing**: one line each.
 
@@ -72,4 +76,4 @@ Cite versions. Mark entries newer than the installed version (`claude --version`
 
 ## 4. Record
 
-When the report is done, rewrite `state.md`: keep its header paragraph, set `Last reviewed version` to the installed version (the one the snapshot came from, so the next snapshot diff and the next notes start at the same point; notes for releases not installed yet come up again next time) and `Reviewed on` to today's date, and replace everything from the first `## ` heading on with the snapshot's sections (without its `types:` line). Don't commit; tell the user `state.md` changed.
+When the report is done, rewrite `state.md`: keep its header paragraph, set `Last reviewed version` to the installed version (the one the snapshot came from, so the next snapshot diff and the next notes start at the same point; notes for releases not installed yet come up again next time) and `Reviewed on` to today's date, and replace everything from the first `## ` heading on with the snapshot's sections (without its `context:` and `types:` lines), and copy the snapshot's `context:` file over `starting-context.md`. Don't commit; tell the user `state.md` and `starting-context.md` changed.

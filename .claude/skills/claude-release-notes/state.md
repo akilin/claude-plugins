@@ -2,8 +2,8 @@
 
 Written by the claude-release-notes skill at the end of each review: the next review reads the release notes after the version below, and diffs the lists against a fresh `scripts/snapshot.sh`.
 
-Last reviewed version: 2.1.352
-Reviewed on: 2026-12-18
+Last reviewed version: 2.1.354
+Reviewed on: 2026-12-22
 
 ## Built-in tools
 - Agent
@@ -43,6 +43,7 @@ Reviewed on: 2026-12-18
 - memory_read
 - memory_write
 - Monitor
+- NoReplyNeeded
 - NotebookEdit
 - OfferChromeSetup
 - OtherAgentsCheck
@@ -85,6 +86,8 @@ Reviewed on: 2026-12-18
 - TaskList
 - TaskStop
 - TaskUpdate
+- ThreadsReadMessages
+- ThreadsSendMessage
 - TodoWrite
 - ToolSearch
 - wait
@@ -170,6 +173,7 @@ Reviewed on: 2026-12-18
 - /install-github-app
 - /install-slack-app
 - /keybindings
+- /letter
 - /limit-reset (hidden)
 - /list-agents
 - /login
@@ -249,6 +253,7 @@ Reviewed on: 2026-12-18
 - crossSessionInbound: Messages from your other sessions
 - defaultToAgentsView: Open agents view by default
 - dialogExpiry: Dialog expiry
+- diffTool: Diff tool
 - editor: Editor mode
 - externalEditorContext: Show last response in external editor
 - gitignore: Respect .gitignore in file picker
@@ -283,7 +288,6 @@ Reviewed on: 2026-12-18
 
 ## Builtin plugins
 - cc-plugin-agents-md@builtin: AGENTS.md as project instructions
-- cc-plugin-easel@builtin: Charts in the transcript
 - cc-plugin-flag-gate@builtin: Limits flags to official plugins
 - cc-plugin-flag@builtin: Keeps a flag the same all session
 - cc-plugin-plugin-authoring@builtin: How to write and debug plugins
@@ -293,7 +297,7 @@ Reviewed on: 2026-12-18
 - cc-plugin-you-should-know@builtin: Notes on what you might miss
 
 ## Starting context
-- size: ≈8k tokens (system prompt ≈1.7k tokens, tools ≈4.4k tokens, messages ≈1.9k tokens; chars / 4)
+- size: ≈8.3k tokens (system prompt ≈1.8k tokens, tools ≈4.6k tokens, messages ≈1.9k tokens; chars / 4)
 
 ### Size by part
 - # Context management: ≈0.5k
@@ -306,7 +310,7 @@ Reviewed on: 2026-12-18
 - ## Auto mode rules: ≈0.3k
 - ## easel: <0.1k
 - Available agent types for the …: ≈0.8k
-- system: When you use a pronoun for …: ≈0.3k
+- system: When you use a pronoun for …: ≈0.4k
 - system: You are an agent working with …: ≈0.1k
 - system: You are Claude Code, Anthropic's official …: <0.1k
 - The following deferred tools are …: ≈0.1k
@@ -320,6 +324,7 @@ Reviewed on: 2026-12-18
 - tool Skill: ≈0.5k
 - tool ToolSearch: ≈0.4k
 - tool Write: ≈0.2k
+- tool Yield: ≈0.2k
 - user message: As you answer the user's questions, …: <0.1k
 - While auto mode is active:: ≈0.2k
 
@@ -334,6 +339,7 @@ Reviewed on: 2026-12-18
 - Skill
 - ToolSearch
 - Write
+- Yield
 
 ### Deferred tools (names listed for ToolSearch)
 - EndConversation
@@ -352,6 +358,7 @@ Reviewed on: 2026-12-18
 
 ### MCP servers
 - easel (plugin, connected)
+- ide (dynamic, connected)
 
 ### MCP server instructions
 - easel
